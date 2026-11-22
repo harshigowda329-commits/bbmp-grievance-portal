@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications | BBMP Citizen Portal</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body class="bg-light">
+
+  <nav class="navbar navbar-expand-lg bbmp-navbar sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="/citizen-dashboard.html">
+        <img src="/assets/logo.svg" alt="BBMP Logo" height="42">
+      </a>
+      <div class="ms-auto">
+        <a href="/citizen-dashboard.html" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back to Dashboard</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        
+        <div class="card card-bbmp border-0 shadow-sm p-4 mb-4">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h4 class="fw-bold mb-1"><i class="bi bi-bell-fill text-warning me-2"></i>My Notifications</h4>
+              <p class="text-secondary small mb-0">Status updates, official responses, and triage alerts for your submissions.</p>
+            </div>
+            <button id="btn-mark-all-read" class="btn btn-outline-primary btn-sm">Mark All as Read</button>
+          </div>
+        </div>
+
+        <div class="card card-bbmp border-0 shadow-sm">
+          <ul id="notifs-full-list" class="list-group list-group-flush">
+            <li class="list-group-item text-center py-5 text-muted">Loading notifications...</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!Auth.requireRole(['CITIZEN', 'ADMIN', 'SUPER_ADMIN'])) return;
+
+      await loadAllNotifications();
+
+      document.getElementById('btn-mark-all-read').addEventListener('click', async () => {
+        try {
+          await Api.put('/citizens/notifications/read-all', {});
+          await loadAllNotifications();
+        } catch (err) {
+          console.error(err);
+        }
+      });
+    });
+
+    async function loadAllNotifications() {
+      const container = document.getElementById('notifs-full-list');
+      try {
+        const list = await Api.get('/citizens/notifications');
+        container.innerHTML = '';
+
+        if (!list || list.length === 0) {
+          container.innerHTML = '<li class="list-group-item text-center py-5 text-muted"><i class="bi bi-bell-slash fs-2 d-block mb-2"></i>No notifications yet.</li>';
+          return;
+        }
+
+        list.forEach(n => {
+          const li = document.createElement('li');
+          li.className = `list-group-item p-3 ${n.isRead ? '' : 'bg-light border-start border-4 border-primary'}`;
+          li.innerHTML = `
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <h6 class="fw-bold mb-1 ${n.isRead ? 'text-dark' : 'text-primary'}">${n.title}</h6>
+                <p class="small text-secondary mb-1">${n.message}</p>
+                <span class="text-muted" style="font-size: 0.75rem;">${new Date(n.createdAt).toLocaleString('en-IN')} &bull; Channel: ${n.channel}</span>
+              </div>
+              ${!n.isRead ? `<button class="btn btn-sm btn-link text-decoration-none py-0" onclick="markRead(${n.id})">Mark read</button>` : ''}
+            </div>
+          `;
+          container.appendChild(li);
+        });
+      } catch (err) {
+        container.innerHTML = `<li class="list-group-item text-danger">${err.message}</li>`;
+      }
+    }
+
+    async function markRead(id) {
+      try {
+        await Api.put(`/citizens/notifications/${id}/read`, {});
+        await loadAllNotifications();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+  </script>
+</body>
+</html>

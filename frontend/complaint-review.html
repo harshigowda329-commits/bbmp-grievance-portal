@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Official Complaint Review | BBMP Governance</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body class="bg-light">
+
+  <nav class="navbar navbar-expand-lg bbmp-navbar sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="/official-dashboard.html">
+        <img src="/assets/logo.svg" alt="BBMP Logo" height="42">
+      </a>
+      <div class="ms-auto">
+        <a href="/official-dashboard.html" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back to Official Dashboard</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    <!-- Header Summary Card -->
+    <div class="card card-bbmp border-0 shadow-sm p-4 mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center">
+        <div>
+          <span class="badge bg-secondary mb-1">Grievance Review &amp; Redressal Action</span>
+          <h3 class="fw-bold text-primary font-monospace mb-0" id="review-tracking-id">BBMP-2026-XXXXXX</h3>
+        </div>
+        <div class="text-end">
+          <span id="review-priority-badge" class="badge me-1">MEDIUM</span>
+          <span id="review-status-badge" class="badge-status">STATUS</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Left Column: Details, Photos, Map -->
+      <div class="col-lg-7">
+        
+        <div class="card card-bbmp border-0 shadow-sm p-4 mb-4">
+          <h5 class="fw-bold text-dark mb-2" id="review-title">Loading title...</h5>
+          <p class="text-secondary mb-3" id="review-description" style="white-space: pre-line;">Loading description...</p>
+
+          <div class="row g-3 p-3 bg-light rounded small mb-3">
+            <div class="col-sm-6">
+              <span class="text-muted d-block">Category Hierarchy:</span>
+              <span class="fw-bold" id="review-category">-</span>
+            </div>
+            <div class="col-sm-6">
+              <span class="text-muted d-block">Assigned Department:</span>
+              <span class="fw-bold text-primary" id="review-department">-</span>
+            </div>
+            <div class="col-sm-6">
+              <span class="text-muted d-block">Locality &amp; Ward:</span>
+              <span class="fw-bold" id="review-location">-</span>
+            </div>
+            <div class="col-sm-6">
+              <span class="text-muted d-block">Reporting Citizen:</span>
+              <span class="fw-bold" id="review-citizen-info">-</span>
+            </div>
+          </div>
+
+          <!-- Uploaded Photographs -->
+          <h6 class="fw-bold mb-2">Attached Field Photographs</h6>
+          <div id="review-photos-container" class="d-flex flex-wrap mb-3">
+            <span class="text-muted small">Loading photos...</span>
+          </div>
+
+          <!-- Incident GPS Map -->
+          <h6 class="fw-bold mb-2">GPS Verification Map</h6>
+          <div id="review-map" style="height: 250px; border-radius: 8px;" class="border"></div>
+        </div>
+
+        <!-- Timeline & Internal Notes Card -->
+        <div class="card card-bbmp border-0 shadow-sm p-4">
+          <h5 class="fw-bold mb-3"><i class="bi bi-clock-history text-primary me-2"></i>Action Audit &amp; Internal Remarks Trail</h5>
+          <div id="review-timeline-container">
+            <div class="text-muted small">Loading history...</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Official Actions -->
+      <div class="col-lg-5">
+        
+        <!-- Action 1: Status Update & Remarks -->
+        <div class="card card-bbmp border-0 shadow-sm p-4 mb-4">
+          <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-arrow-repeat text-primary me-2"></i>Update Complaint Status</h5>
+          
+          <form id="form-update-status">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">New Workflow Status <span class="text-danger">*</span></label>
+              <select id="select-new-status" class="form-select" required>
+                <option value="UNDER_REVIEW">Under Review (Triage ongoing)</option>
+                <option value="ASSIGNED">Department Assigned</option>
+                <option value="IN_PROGRESS">In Progress (Field team mobilized)</option>
+                <option value="RESOLVED">Resolved (Work verified &amp; completed)</option>
+                <option value="REJECTED">Closed / Rejected</option>
+                <option value="REOPENED">Reopened</option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Public Remark (Visible to Citizen)</label>
+              <textarea id="input-public-remark" class="form-control" rows="2" placeholder="e.g. BBMP asphalt patch unit deployed at 80ft road junction. Work order #441 issued."></textarea>
+              <div class="form-text small">Dispatched to citizen via SMS and portal.</div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold text-danger">
+                <i class="bi bi-lock-fill me-1"></i>Internal Administrative Remark (Restricted)
+              </label>
+              <textarea id="input-internal-remark" class="form-control border-danger border-opacity-50" rows="2" placeholder="Internal notes for ward engineers and auditors. Strictly hidden from citizens."></textarea>
+              <div class="form-text text-danger small">Only visible to BBMP staff and audit logs.</div>
+            </div>
+
+            <button type="submit" class="btn btn-bbmp-primary w-100 py-2">
+              Apply Status Update &amp; Notify Citizen
+            </button>
+          </form>
+        </div>
+
+        <!-- Action 2: Post Official Response -->
+        <div class="card card-bbmp border-0 shadow-sm p-4">
+          <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-chat-left-text text-success me-2"></i>Official Response to Citizen</h5>
+          
+          <form id="form-add-response">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Official Reply Message <span class="text-danger">*</span></label>
+              <textarea id="input-response-text" class="form-control" rows="3" placeholder="State official findings, scheduled timeline, or confirmation of completed civic repairs..." required></textarea>
+            </div>
+
+            <div class="form-check mb-3">
+              <input class="form-check-input" type="checkbox" id="check-is-public" checked>
+              <label class="form-check-label small fw-semibold" for="check-is-public">
+                Publish response on Public Citizen Grievance Portal
+              </label>
+            </div>
+
+            <button type="submit" class="btn btn-bbmp-success w-100 py-2">
+              Post Official Response
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/official.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      OfficialPortal.initReviewPage();
+    });
+  </script>
+</body>
+</html>

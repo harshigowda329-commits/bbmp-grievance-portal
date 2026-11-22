@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Submissions | BBMP Digital Portal</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body class="bg-light">
+
+  <nav class="navbar navbar-expand-lg bbmp-navbar sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="/citizen-dashboard.html">
+        <img src="/assets/logo.svg" alt="BBMP Logo" height="42">
+      </a>
+      <div class="ms-auto d-flex align-items-center gap-2">
+        <a href="/citizen-dashboard.html" class="btn btn-outline-secondary btn-sm"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a>
+        <a href="/official-dashboard.html" class="btn btn-outline-primary btn-sm"><i class="bi bi-person-badge me-1"></i>Approving Officer View</a>
+        <a href="/submit-suggestion.html" class="btn btn-bbmp-success btn-sm"><i class="bi bi-plus-lg me-1"></i>Submit New</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+      <div>
+        <h4 class="fw-bold text-dark mb-1">My Civic Grievances &amp; Suggestions</h4>
+        <p class="text-secondary small mb-0">View tracking progress and official responses for all issues reported from your mobile account.</p>
+      </div>
+      <div class="d-flex gap-2 mt-3 mt-md-0">
+        <select id="filter-my-status" class="form-select form-select-sm" style="width: 170px;">
+          <option value="">All Statuses</option>
+          <option value="SUBMITTED">Submitted</option>
+          <option value="UNDER_REVIEW">Under Review</option>
+          <option value="IN_PROGRESS">In Progress</option>
+          <option value="RESOLVED">Resolved</option>
+        </select>
+        <input type="text" id="filter-my-search" class="form-control form-control-sm" placeholder="Search title or ID...">
+      </div>
+    </div>
+
+    <!-- Table Card -->
+    <div class="card card-bbmp border-0 shadow-sm">
+      <div class="table-responsive">
+        <table class="table-modern">
+          <thead>
+            <tr>
+              <th>Tracking ID</th>
+              <th>Type &amp; Title</th>
+              <th>Category</th>
+              <th>Locality &amp; Ward</th>
+              <th>Public Status</th>
+              <th>Priority</th>
+              <th>Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="my-submissions-tbody">
+            <tr>
+              <td colspan="8" class="text-center py-4 text-muted">
+                <div class="spinner-border spinner-border-sm text-primary me-2"></div>Loading your submissions...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script>
+    let mySubmissionsList = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!Auth.requireRole(['CITIZEN', 'ADMIN', 'SUPER_ADMIN'])) return;
+
+      try {
+        mySubmissionsList = await Api.get('/citizens/submissions');
+        renderMySubmissions(mySubmissionsList);
+        bindFilterEvents();
+      } catch (err) {
+        alert('Failed to load submissions: ' + err.message);
+      }
+    });
+
+    function renderMySubmissions(items) {
+      const tbody = document.getElementById('my-submissions-tbody');
+      tbody.innerHTML = '';
+
+      if (!items || items.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">No grievances found matching criteria.</td></tr>';
+        return;
+      }
+
+      items.forEach(s => {
+        const tr = document.createElement('tr');
+        const dateStr = new Date(s.createdAt).toLocaleDateString('en-IN', {
+          day: '2-digit', month: 'short', year: 'numeric'
+        });
+
+        tr.innerHTML = `
+          <td class="fw-bold"><a href="/track-status.html?trackingId=${encodeURIComponent(s.trackingId)}" class="text-primary text-decoration-none">${escapeHtml(s.trackingId)}</a></td>
+          <td>
+            <div class="fw-semibold text-truncate" style="max-width: 200px;">${escapeHtml(s.title)}</div>
+            <span class="small text-muted">${escapeHtml(s.submissionType.replace('_', ' '))}</span>
+          </td>
+          <td>${escapeHtml(s.categoryName)}<br><span class="small text-muted">${escapeHtml(s.subcategoryName)}</span></td>
+          <td>${escapeHtml(s.locality || 'N/A')}<br><span class="small text-muted">Ward ${escapeHtml(s.wardNumber || 'N/A')}</span></td>
+          <td><span class="badge-status status-${escapeHtml(s.currentStatus)}">${escapeHtml(s.publicStatusLabel)}</span></td>
+          <td><span class="badge priority-${escapeHtml(s.priority)}">${escapeHtml(s.priority)}</span></td>
+          <td class="small text-muted">${dateStr}</td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="/track-status.html?trackingId=${encodeURIComponent(s.trackingId)}" class="btn btn-sm btn-outline-primary py-1 px-2 text-nowrap" title="Track Live Status">
+                <i class="bi bi-clock-history me-1"></i>Track
+              </a>
+              <a href="/complaint-review.html?id=${s.id}" class="btn btn-sm btn-bbmp-primary py-1 px-2 text-nowrap" title="Review as Approving Officer">
+                <i class="bi bi-tools me-1"></i>Officer Review
+              </a>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function bindFilterEvents() {
+      const statusSelect = document.getElementById('filter-my-status');
+      const searchInput = document.getElementById('filter-my-search');
+
+      const filter = () => {
+        const st = statusSelect.value;
+        const q = searchInput.value.toLowerCase().trim();
+
+        let filtered = [...mySubmissionsList];
+        if (st) filtered = filtered.filter(s => s.currentStatus === st);
+        if (q) {
+          filtered = filtered.filter(s =>
+            s.trackingId.toLowerCase().includes(q) ||
+            s.title.toLowerCase().includes(q) ||
+            (s.locality && s.locality.toLowerCase().includes(q))
+          );
+        }
+        renderMySubmissions(filtered);
+      };
+
+      statusSelect.addEventListener('change', filter);
+      searchInput.addEventListener('input', filter);
+    }
+  </script>
+</body>
+</html>

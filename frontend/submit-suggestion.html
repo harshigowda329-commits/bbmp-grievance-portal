@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Submit Civic Grievance or Suggestion | BBMP Digital Portal</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body class="bg-light">
+
+  <!-- Header -->
+  <header class="bg-white border-bottom py-2">
+    <div class="container d-flex justify-content-between align-items-center">
+      <a href="/citizen-dashboard.html">
+        <img src="/assets/logo.svg" alt="BBMP Logo" height="42">
+      </a>
+      <a href="/citizen-dashboard.html" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-x-lg me-1"></i>Cancel &amp; Return
+      </a>
+    </div>
+  </header>
+
+  <main class="container py-4">
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+        
+        <!-- Form Header Card -->
+        <div class="card card-bbmp border-0 shadow-sm p-4 mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+            <div>
+              <span class="badge bg-success me-2 px-3 py-2">BBMP Grievance Form</span>
+              <span class="text-muted small">Bruhat Bengaluru Mahanagara Palike • Central Civic Portal</span>
+            </div>
+            <button type="button" id="btn-quick-fill-sample" class="btn btn-sm btn-outline-primary mt-2 mt-sm-0">
+              <i class="bi bi-magic me-1"></i>1-Click Fill Sample Complaint
+            </button>
+          </div>
+          <h3 class="fw-bold text-dark mb-1">Submit Civic Grievance, Feedback, or Safety Concern</h3>
+          <p class="text-secondary small mb-0">
+            Fill in the details below. Our automated routing engine will assign your issue to the respective zonal department.
+          </p>
+        </div>
+
+        <!-- Submission Form -->
+        <form id="form-submit-grievance" novalidate>
+          
+          <!-- STEP 1: Basic Information -->
+          <div class="card card-bbmp border-0 shadow-sm p-4 mb-4">
+            <h5 class="fw-bold mb-3 text-primary d-flex align-items-center">
+              <span class="badge bg-primary rounded-circle me-2" style="width: 26px; height: 26px; font-size: 13px;">1</span>
+              Grievance Classification
+            </h5>
+
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Submission Type <span class="text-danger">*</span></label>
+                <select id="select-type" class="form-select" required>
+                  <option value="CIVIC_COMPLAINT">Civic Complaint</option>
+                  <option value="PUBLIC_SAFETY_CONCERN">Public Safety Concern</option>
+                  <option value="SUGGESTION">Constructive Suggestion</option>
+                  <option value="FEEDBACK">Service Feedback</option>
+                </select>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Main Category <span class="text-danger">*</span></label>
+                <select id="select-category" class="form-select" required>
+                  <option value="">Loading categories...</option>
+                </select>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Subcategory <span class="text-danger">*</span></label>
+                <select id="select-subcategory" class="form-select" required disabled>
+                  <option value="">-- Choose Category First --</option>
+                </select>
+              </div>
+
+              <!-- Dynamic Road Classification Info -->
+              <div id="road-classification-group" class="col-12 d-none">
+                <div class="alert alert-info py-2 px-3 small mb-0">
+                  <i class="bi bi-info-circle-fill me-1"></i> Road Classification Hierarchy: 
+                  <strong id="road-classification-text">Local Streets &amp; Arterial Roads</strong>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label fw-semibold">Title of Grievance <span class="text-danger">*</span></label>
+                <input type="text" id="input-title" class="form-control" maxlength="150" placeholder="e.g. Deep Pothole cluster near Sony World signal creating traffic jam" required>
+                <div class="form-text small">Maximum 150 characters. Be concise and descriptive.</div>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label fw-semibold">Detailed Description <span class="text-danger">*</span></label>
+                <textarea id="input-description" class="form-control" rows="4" minlength="3" maxlength="2000" placeholder="Describe the civic problem in detail: when did it start, dimensions, hazard severity, impact on traffic or health..." required></textarea>
+                <div class="form-text small">Minimum 3 characters, maximum 2000 characters.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 2: Location & GPS Mapping -->
+          <div class="card card-bbmp border-0 shadow-sm p-4 mb-4">
+            <h5 class="fw-bold mb-3 text-primary d-flex align-items-center">
+              <span class="badge bg-primary rounded-circle me-2" style="width: 26px; height: 26px; font-size: 13px;">2</span>
+              Location &amp; GPS Tagging
+            </h5>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">BBMP Ward Number &amp; Zone <span class="text-danger">*</span></label>
+                <select id="select-ward" class="form-select" required>
+                  <option value="">Loading wards...</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Locality / Area Name <span class="text-danger">*</span></label>
+                <input type="text" id="input-locality" class="form-control" placeholder="e.g. Koramangala 4th Block" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Street / Cross Road</label>
+                <input type="text" id="input-street" class="form-control" placeholder="e.g. 80 Feet Main Road, 5th Cross">
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Nearest Landmark</label>
+                <input type="text" id="input-landmark" class="form-control" placeholder="e.g. Near Sony World Signal / Opposite Post Office">
+              </div>
+            </div>
+
+            <!-- Interactive Map & Current Location -->
+            <div class="mb-3">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <label class="form-label fw-semibold mb-0">Pinpoint Exact GPS Location on Map</label>
+                <button type="button" id="btn-get-current-location" class="btn btn-outline-primary btn-sm">
+                  <i class="bi bi-crosshair me-1"></i>Get My Current Location
+                </button>
+              </div>
+
+              <div id="gps-status-text" class="small text-muted mb-2">Drag the pin on the map to pinpoint the exact location.</div>
+              <div id="leaflet-map"></div>
+
+              <div class="row g-2 mt-2">
+                <div class="col-sm-6">
+                  <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-light">Latitude</span>
+                    <input type="text" id="input-latitude" class="form-control font-monospace" placeholder="12.971600" readonly>
+                  </div>
+                </div>
+                <div class="col-sm-6">
+                  <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-light">Longitude</span>
+                    <input type="text" id="input-longitude" class="form-control font-monospace" placeholder="77.594600" readonly>
+                  </div>
+                </div>
+                <input type="hidden" id="input-location-source" value="BROWSER_GPS">
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 3: Photographs & EXIF GPS Tagging -->
+          <div class="card card-bbmp border-0 shadow-sm p-4 mb-4">
+            <h5 class="fw-bold mb-3 text-primary d-flex align-items-center">
+              <span class="badge bg-primary rounded-circle me-2" style="width: 26px; height: 26px; font-size: 13px;">3</span>
+              Photographs &amp; Evidence
+            </h5>
+
+            <!-- Photo GPS Detected Banner -->
+            <div id="photo-gps-prompt" class="alert alert-success d-none mb-3">
+              <div class="d-flex align-items-center justify-content-between">
+                <div>
+                  <i class="bi bi-geo-alt-fill text-success fs-5 me-2"></i>
+                  <b>GPS Metadata Found in Photo:</b> <span id="photo-gps-filename"></span>
+                  <div class="small text-muted">Detected Coordinates: <span id="photo-gps-coords" class="font-monospace fw-bold"></span></div>
+                </div>
+                <div>
+                  <button type="button" id="btn-apply-photo-gps" class="btn btn-sm btn-success me-2">Use Photo Location</button>
+                  <button type="button" id="btn-dismiss-photo-gps" class="btn btn-sm btn-outline-secondary">Dismiss</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Upload Photos (Up to 5 images)</label>
+              <input type="file" id="input-photos" class="form-control" accept=".jpg,.jpeg,.png,.webp" multiple>
+              <div class="form-text small">Accepted formats: JPG, JPEG, PNG, WEBP. Max 10MB per file. EXIF GPS coordinates are automatically extracted.</div>
+            </div>
+
+            <!-- Thumbnail Previews Container -->
+            <div id="image-previews" class="image-preview-container"></div>
+          </div>
+
+          <!-- STEP 4: Privacy Settings -->
+          <div class="card card-bbmp border-0 shadow-sm p-4 mb-4">
+            <h5 class="fw-bold mb-3 text-primary d-flex align-items-center">
+              <span class="badge bg-primary rounded-circle me-2" style="width: 26px; height: 26px; font-size: 13px;">4</span>
+              Privacy &amp; Public Visibility
+            </h5>
+
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="radio" name="privacyLevel" id="privacy-public" value="PUBLIC" checked>
+              <label class="form-check-label fw-semibold" for="privacy-public">
+                <i class="bi bi-globe me-1 text-primary"></i> Public Submission
+                <div class="text-muted small fw-normal">Visible on the BBMP Public Suggestions feed. Your name will be displayed, but phone number &amp; email remain strictly confidential.</div>
+              </label>
+            </div>
+
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="radio" name="privacyLevel" id="privacy-anon" value="ANONYMOUS_PUBLIC">
+              <label class="form-check-label fw-semibold" for="privacy-anon">
+                <i class="bi bi-eye-slash-fill me-1 text-success"></i> Anonymous Public Submission
+                <div class="text-muted small fw-normal">Visible on public feeds as "Concerned Citizen". Your identity is masked from the public and field workers.</div>
+              </label>
+            </div>
+
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="privacyLevel" id="privacy-private" value="PRIVATE">
+              <label class="form-check-label fw-semibold" for="privacy-private">
+                <i class="bi bi-lock-fill me-1 text-danger"></i> Private Submission
+                <div class="text-muted small fw-normal">Only visible to BBMP officials and you. Not listed on any public portals.</div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Live Submission Feedback Alert -->
+          <div id="submission-feedback" class="alert d-none mb-4" role="alert"></div>
+
+          <!-- Action Buttons -->
+          <div class="d-flex justify-content-between align-items-center mb-5">
+            <a href="/citizen-dashboard.html" class="btn btn-outline-secondary px-4">Cancel</a>
+            <button type="submit" id="btn-submit-form" class="btn btn-bbmp-success btn-lg px-5 shadow">
+              <i class="bi bi-send-fill me-2"></i>Submit to BBMP &amp; Get Tracking ID
+            </button>
+          </div>
+        </form>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/exif-helper.js"></script>
+  <script src="/js/map.js"></script>
+  <script src="/js/submission.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      SubmissionHandler.init();
+    });
+  </script>
+</body>
+</html>

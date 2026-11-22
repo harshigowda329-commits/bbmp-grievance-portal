@@ -1,0 +1,74 @@
+version: '3.8'
+
+services:
+  # ---------------------------------------------------------------------------
+  # Demo / Presentation Service (Zero configuration, in-memory database)
+  # Run: docker compose up app-demo
+  # ---------------------------------------------------------------------------
+  app-demo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bbmp-suggestion-box-demo
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=demo
+      - PORT=8080
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # Production Service (External MySQL + Persistent Uploads + Production Security)
+  # Run: docker compose --profile prod up -d
+  # ---------------------------------------------------------------------------
+  app-prod:
+    profiles: ["prod"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bbmp-suggestion-box-prod
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - PORT=8080
+      - DATABASE_URL=jdbc:mysql://mysql:3306/bbmp_suggestion_box?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      - DATABASE_USERNAME=bbmp_user
+      - DATABASE_PASSWORD=bbmp_secure_password_2026
+      - JWT_SECRET=404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
+      - CORS_ALLOWED_ORIGINS=http://localhost:8080,https://yourdomain.com
+      - UPLOAD_DIR=/app/uploads
+      - SMS_PROVIDER=FAST2SMS
+      - SMS_API_KEY=${SMS_API_KEY:-demo_key}
+    volumes:
+      - app_uploads:/app/uploads
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: always
+
+  mysql:
+    profiles: ["prod"]
+    image: mysql:8.0
+    container_name: bbmp-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root_secure_password_2026
+      MYSQL_DATABASE: bbmp_suggestion_box
+      MYSQL_USER: bbmp_user
+      MYSQL_PASSWORD: bbmp_secure_password_2026
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/01_schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/02_seed_data.sql:/docker-entrypoint-initdb.d/02-data.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "bbmp_user", "-pbbmp_secure_password_2026"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: always
+
+volumes:
+  mysql_data:
+  app_uploads:

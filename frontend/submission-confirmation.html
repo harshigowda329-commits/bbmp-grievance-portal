@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grievance Registered Successfully | BBMP Digital Portal</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body class="bg-light">
+
+  <!-- Header -->
+  <header class="bg-white border-bottom py-2">
+    <div class="container d-flex justify-content-between align-items-center">
+      <a href="/index.html">
+        <img src="/assets/logo.svg" alt="BBMP Logo" height="42">
+      </a>
+      <div class="d-flex gap-2">
+        <a href="/citizen-dashboard.html" class="btn btn-outline-secondary btn-sm"><i class="bi bi-house-door me-1"></i>Citizen Home</a>
+        <a href="/official-login.html" class="btn btn-outline-primary btn-sm"><i class="bi bi-person-badge me-1"></i>Official Portal</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+        
+        <!-- Confirmation Hero Card -->
+        <div class="card card-bbmp border-0 shadow-sm p-4 p-md-5 text-center mb-4">
+          <div class="mb-3">
+            <div class="bg-success bg-opacity-10 text-success rounded-circle d-inline-flex p-3">
+              <i class="bi bi-check-circle-fill display-4 text-success"></i>
+            </div>
+          </div>
+
+          <h2 class="fw-bold text-dark mb-1">Grievance Registered Successfully!</h2>
+          <p class="text-secondary small mb-4">
+            Your complaint has been logged into the BBMP central grievance registry and auto-assigned to the jurisdictional engineering department.
+          </p>
+
+          <!-- Tracking ID Highlight Box -->
+          <div class="bg-light border border-2 border-primary border-dashed rounded-3 p-4 mb-3">
+            <span class="text-uppercase small text-muted fw-bold tracking-wider">Your Unique Tracking ID</span>
+            <div id="confirmed-tracking-id" class="display-6 fw-bold text-primary font-monospace my-2">BBMP-2026-XXXXXX</div>
+            <div class="d-flex justify-content-center gap-2">
+              <button type="button" id="btn-copy-tracking" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-clipboard me-1"></i>Copy Tracking ID
+              </button>
+              <button type="button" onclick="window.print()" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-printer me-1"></i>Print Acknowledgement
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TRI-VIEW NAVIGATOR: Citizen View, Approving Officer View, Admin View -->
+        <h5 class="fw-bold text-dark mb-3">
+          <i class="bi bi-layers-fill text-primary me-2"></i>View Raised Complaint in All Roles:
+        </h5>
+
+        <div class="row g-3 mb-4">
+          
+          <!-- 1. CITIZEN VIEW -->
+          <div class="col-md-4">
+            <div class="card card-bbmp h-100 border-0 shadow-sm p-3 border-top border-4 border-success">
+              <div class="d-flex align-items-center mb-2">
+                <div class="bg-success bg-opacity-10 text-success rounded p-2 me-2">
+                  <i class="bi bi-person-circle fs-4"></i>
+                </div>
+                <div>
+                  <h6 class="fw-bold mb-0">Citizen View</h6>
+                  <span class="badge bg-success small">Reporting User</span>
+                </div>
+              </div>
+              <p class="text-muted small flex-grow-1">
+                View this complaint in your personal grievance history and track live GPS inspection progress.
+              </p>
+              <div class="d-grid gap-2">
+                <a href="/my-submissions.html" class="btn btn-outline-success btn-sm">
+                  <i class="bi bi-folder2-open me-1"></i>View in My Submissions
+                </a>
+                <a href="#" id="link-track-now" class="btn btn-sm btn-success text-white">
+                  <i class="bi bi-geo-alt-fill me-1"></i>Live Status Tracker
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. MAINTAINING & APPROVING OFFICERS VIEW -->
+          <div class="col-md-4">
+            <div class="card card-bbmp h-100 border-0 shadow-sm p-3 border-top border-4 border-primary">
+              <div class="d-flex align-items-center mb-2">
+                <div class="bg-primary bg-opacity-10 text-primary rounded p-2 me-2">
+                  <i class="bi bi-tools fs-4"></i>
+                </div>
+                <div>
+                  <h6 class="fw-bold mb-0">Approving Officer View</h6>
+                  <span class="badge bg-primary small">Zonal Engineer</span>
+                </div>
+              </div>
+              <p class="text-muted small flex-grow-1">
+                Review this newly filed grievance, update status (Triage, In Progress, Resolved), and issue work orders.
+              </p>
+              <div class="d-grid gap-2">
+                <button type="button" id="btn-open-as-officer" class="btn btn-primary btn-sm">
+                  <i class="bi bi-check2-square me-1"></i>Review &amp; Approve as Officer
+                </button>
+                <button type="button" id="btn-officer-dashboard" class="btn btn-outline-primary btn-sm">
+                  <i class="bi bi-list-task me-1"></i>Officer Triage Queue
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. ADMIN VIEW -->
+          <div class="col-md-4">
+            <div class="card card-bbmp h-100 border-0 shadow-sm p-3 border-top border-4 border-dark">
+              <div class="d-flex align-items-center mb-2">
+                <div class="bg-dark bg-opacity-10 text-dark rounded p-2 me-2">
+                  <i class="bi bi-shield-lock-fill fs-4 text-dark"></i>
+                </div>
+                <div>
+                  <h6 class="fw-bold mb-0">Admin View</h6>
+                  <span class="badge bg-dark small">Central BBMP HQ</span>
+                </div>
+              </div>
+              <p class="text-muted small flex-grow-1">
+                Central oversight of all 198 wards, department allocations, GIS incident heatmaps, and audit logs.
+              </p>
+              <div class="d-grid gap-2">
+                <button type="button" id="btn-open-as-admin" class="btn btn-dark btn-sm">
+                  <i class="bi bi-speedometer2 me-1"></i>Open Central Admin Console
+                </button>
+                <a href="/category-management.html" class="btn btn-outline-dark btn-sm">
+                  <i class="bi bi-diagram-3 me-1"></i>Department &amp; Categories
+                </a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 5-Step Process Timeline Preview -->
+        <div class="card card-bbmp border-0 shadow-sm p-4">
+          <h6 class="fw-bold text-dark mb-3"><i class="bi bi-clock-history text-primary me-2"></i>Lifecycle Redressal SLA Timeline</h6>
+          <div class="small">
+            <div class="d-flex align-items-center mb-2 text-success">
+              <i class="bi bi-check-circle-fill me-2 fs-5"></i>
+              <div><b>Step 1: Submission Received &amp; Logged</b> &bull; Tracking ID issued</div>
+            </div>
+            <div class="d-flex align-items-center mb-2 text-primary">
+              <i class="bi bi-arrow-right-circle-fill me-2 fs-5"></i>
+              <div><b>Step 2: Department Assigned &amp; Zonal Triage</b> &bull; Auto-routed to Zonal Officer</div>
+            </div>
+            <div class="d-flex align-items-center mb-2 text-muted">
+              <i class="bi bi-circle me-2 fs-5"></i>
+              <div><b>Step 3: Field Engineer Inspection &amp; Work Order</b> &bull; On-site verification</div>
+            </div>
+            <div class="d-flex align-items-center mb-2 text-muted">
+              <i class="bi bi-circle me-2 fs-5"></i>
+              <div><b>Step 4: Remedial Action in Progress</b> &bull; Asphalt repair / sewage clearance</div>
+            </div>
+            <div class="d-flex align-items-center text-muted">
+              <i class="bi bi-circle me-2 fs-5"></i>
+              <div><b>Step 5: Official Verification &amp; Resolution</b> &bull; Photo evidence dispatched</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const trackingId = params.get('trackingId') || 'BBMP-2026-000101';
+      const suggestionId = params.get('id') || '1';
+
+      document.getElementById('confirmed-tracking-id').innerText = trackingId;
+      document.getElementById('link-track-now').href = `/track-status.html?trackingId=${encodeURIComponent(trackingId)}`;
+
+      document.getElementById('btn-copy-tracking').addEventListener('click', () => {
+        navigator.clipboard.writeText(trackingId);
+        alert('Tracking ID copied to clipboard: ' + trackingId);
+      });
+
+      // Official Portal Links (Redirects to official login)
+      document.getElementById('btn-open-as-officer')?.addEventListener('click', () => {
+        window.location.href = `/official-login.html?redirect=${encodeURIComponent('/complaint-review.html?id=' + suggestionId)}`;
+      });
+
+      document.getElementById('btn-officer-dashboard')?.addEventListener('click', () => {
+        window.location.href = `/official-login.html?redirect=${encodeURIComponent('/official-dashboard.html')}`;
+      });
+
+      document.getElementById('btn-open-as-admin')?.addEventListener('click', () => {
+        window.location.href = `/official-login.html?redirect=${encodeURIComponent('/official-dashboard.html')}`;
+      });
+    });
+  </script>
+</body>
+</html>

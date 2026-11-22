@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Public Civic Grievances &amp; Suggestions | BBMP Portal</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body class="bg-light">
+
+  <!-- Header -->
+  <header class="bg-white border-bottom py-2">
+    <div class="container d-flex justify-content-between align-items-center">
+      <a href="/index.html">
+        <img src="/assets/logo.svg" alt="BBMP Logo" height="42">
+      </a>
+      <div>
+        <a href="/track-status.html" class="btn btn-outline-secondary btn-sm me-2">Track Status</a>
+        <a href="/submit-suggestion.html" class="btn btn-bbmp-success btn-sm">Report Issue</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container py-4">
+    <!-- Header Banner -->
+    <div class="card card-bbmp border-0 shadow-sm p-4 mb-4">
+      <div class="row align-items-center">
+        <div class="col-lg-8">
+          <div class="badge bg-primary bg-opacity-10 text-primary mb-2">Public Redressal Transparency</div>
+          <h3 class="fw-bold text-dark mb-1">Public Suggestions &amp; Civic Grievance Feed</h3>
+          <p class="text-secondary small mb-0">
+            Browse published civic reports submitted by Bengaluru residents. All personal phone numbers and private details are strictly redacted for citizen privacy.
+          </p>
+        </div>
+        <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+          <a href="/submit-suggestion.html" class="btn btn-bbmp-primary shadow-sm">
+            <i class="bi bi-pencil-square me-1"></i>Share Your Civic Suggestion
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters Bar -->
+    <div class="card card-bbmp border-0 shadow-sm p-3 mb-4">
+      <div class="row g-2 align-items-center">
+        <div class="col-md-3">
+          <select id="feed-category" class="form-select form-select-sm">
+            <option value="">All Categories</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <select id="feed-ward" class="form-select form-select-sm">
+            <option value="">All BBMP Wards</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <select id="feed-status" class="form-select form-select-sm">
+            <option value="">All Statuses</option>
+            <option value="SUBMITTED">Submitted</option>
+            <option value="UNDER_REVIEW">Under Review</option>
+            <option value="IN_PROGRESS">In Progress</option>
+            <option value="RESOLVED">Resolved</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <button type="button" id="btn-apply-feed-filter" class="btn btn-outline-primary btn-sm w-100">
+            <i class="bi bi-funnel me-1"></i>Filter Grievances
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grievances Cards Feed -->
+    <div id="feed-container" class="row g-3">
+      <div class="col-12 text-center py-5">
+        <div class="spinner-border text-primary" role="status"></div>
+        <div class="small text-muted mt-2">Loading public submissions...</div>
+      </div>
+    </div>
+
+    <!-- Pagination Controls -->
+    <div class="d-flex justify-content-center mt-4">
+      <nav>
+        <ul class="pagination pagination-sm" id="feed-pagination"></ul>
+      </nav>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script>
+    let currentPage = 0;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await loadFilters();
+      await fetchFeed(0);
+
+      document.getElementById('btn-apply-feed-filter').addEventListener('click', () => {
+        fetchFeed(0);
+      });
+    });
+
+    async function loadFilters() {
+      try {
+        const categories = await Api.get('/suggestions/categories');
+        const catSelect = document.getElementById('feed-category');
+        categories.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c.id;
+          opt.textContent = c.name;
+          catSelect.appendChild(opt);
+        });
+
+        const wards = await Api.get('/suggestions/wards');
+        const wardSelect = document.getElementById('feed-ward');
+        wards.forEach(w => {
+          const opt = document.createElement('option');
+          opt.value = w.wardNumber;
+          opt.textContent = `Ward ${w.wardNumber} - ${w.wardName}`;
+          wardSelect.appendChild(opt);
+        });
+      } catch (err) {
+        console.warn('Filter load err:', err);
+      }
+    }
+
+    async function fetchFeed(page = 0) {
+      currentPage = page;
+      const container = document.getElementById('feed-container');
+      container.innerHTML = '<div class="col-12 text-center py-5"><div class="spinner-border text-primary"></div></div>';
+
+      const catId = document.getElementById('feed-category').value;
+      const ward = document.getElementById('feed-ward').value;
+      const status = document.getElementById('feed-status').value;
+
+      let query = `?page=${page}&size=9`;
+      if (catId) query += `&categoryId=${catId}`;
+      if (ward) query += `&wardNumber=${ward}`;
+      if (status) query += `&status=${status}`;
+
+      try {
+        const result = await Api.get(`/suggestions/public${query}`);
+        renderFeedCards(result.content || []);
+        renderPagination(result.totalPages || 1);
+      } catch (err) {
+        container.innerHTML = `<div class="col-12 alert alert-danger">${err.message}</div>`;
+      }
+    }
+
+    function renderFeedCards(items) {
+      const container = document.getElementById('feed-container');
+      container.innerHTML = '';
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="col-12 text-center py-5">
+            <i class="bi bi-inbox fs-1 text-muted"></i>
+            <h5 class="text-secondary fw-bold mt-2">No Public Grievances Found</h5>
+            <p class="small text-muted">Try adjusting your filters or search criteria.</p>
+          </div>
+        `;
+        return;
+      }
+
+      items.forEach(item => {
+        const col = document.createElement('div');
+        col.className = 'col-md-6 col-lg-4';
+
+        const dateStr = new Date(item.createdAt).toLocaleDateString('en-IN', {
+          day: '2-digit', month: 'short', year: 'numeric'
+        });
+
+        const officialResp = item.officialResponses && item.officialResponses.length > 0 ?
+          item.officialResponses[0].responseText : null;
+
+        col.innerHTML = `
+          <div class="card card-bbmp h-100 p-3 shadow-sm border-0 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="badge-status status-${escapeHtml(item.currentStatus)}">${escapeHtml(item.publicStatusLabel)}</span>
+              <span class="small text-muted font-monospace">${escapeHtml(item.trackingId)}</span>
+            </div>
+
+            <h6 class="fw-bold text-dark mb-1 text-truncate" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</h6>
+            <div class="small text-muted mb-2">${escapeHtml(item.categoryName)} &bull; ${escapeHtml(item.subcategoryName)}</div>
+
+            <p class="small text-secondary flex-grow-1" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+              ${escapeHtml(item.description)}
+            </p>
+
+            ${officialResp ? `
+              <div class="bg-light p-2 rounded small border-start border-3 border-success mb-2">
+                <span class="fw-bold text-success" style="font-size: 11px;"><i class="bi bi-check2-circle me-1"></i>BBMP Official Response:</span>
+                <div class="text-secondary" style="font-size: 12px;">${escapeHtml(officialResp)}</div>
+              </div>
+            ` : ''}
+
+            <div class="pt-2 border-top d-flex justify-content-between align-items-center small text-muted">
+              <div><i class="bi bi-geo-alt me-1"></i>${escapeHtml(item.locality || 'Ward ' + item.wardNumber)}</div>
+              <a href="/track-status.html?trackingId=${encodeURIComponent(item.trackingId)}" class="btn btn-sm btn-outline-primary py-0 px-2">Track</a>
+            </div>
+          </div>
+        `;
+
+        container.appendChild(col);
+      });
+    }
+
+    function renderPagination(totalPages) {
+      const ul = document.getElementById('feed-pagination');
+      ul.innerHTML = '';
+      if (totalPages <= 1) return;
+
+      for (let i = 0; i < totalPages; i++) {
+        const li = document.createElement('li');
+        li.className = `page-item ${i === currentPage ? 'active' : ''}`;
+        li.innerHTML = `<a class="page-link" href="#" onclick="fetchFeed(${i}); return false;">${i + 1}</a>`;
+        ul.appendChild(li);
+      }
+    }
+  </script>
+</body>
+</html>

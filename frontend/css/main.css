@@ -1,0 +1,359 @@
+/* ============================================================================
+   DIGITAL SUGGESTION BOX – BBMP CIVIC GOVERNANCE
+   Global Stylesheet (Navy Blue & Government Green Theme)
+   ============================================================================ */
+
+:root {
+  --bbmp-navy: #0B2545;
+  --bbmp-navy-dark: #07192F;
+  --bbmp-navy-light: #133C55;
+  --gov-green: #006B38;
+  --gov-green-dark: #00522B;
+  --gov-green-light: #2D9A5B;
+  --accent-gold: #F59E0B;
+  --bg-light: #F8FAFC;
+  --bg-card: #FFFFFF;
+  --text-primary: #1E293B;
+  --text-secondary: #64748B;
+  --text-muted: #94A3B8;
+  --border-color: #E2E8F0;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.08), 0 2px 4px -1px rgba(0,0,0,0.05);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  color: var(--text-primary);
+  background-color: var(--bg-light);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ----------------------------------------------------------------------------
+   Header & Navigation
+   ---------------------------------------------------------------------------- */
+.bbmp-topbar {
+  background-color: var(--bbmp-navy-dark);
+  color: #CBD5E1;
+  font-size: 0.8rem;
+  padding: 4px 0;
+  border-bottom: 2px solid var(--accent-gold);
+}
+
+.bbmp-navbar {
+  background-color: #FFFFFF;
+  box-shadow: var(--shadow-sm);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.bbmp-navbar .navbar-brand img {
+  height: 48px;
+}
+
+.nav-link {
+  font-weight: 500;
+  color: var(--bbmp-navy) !important;
+  padding: 8px 14px !important;
+  border-radius: var(--radius-sm);
+  transition: all 0.2s ease;
+}
+
+.nav-link:hover, .nav-link.active {
+  color: var(--gov-green) !important;
+  background-color: rgba(0, 107, 56, 0.08);
+}
+
+.btn-bbmp-primary {
+  background-color: var(--bbmp-navy);
+  color: #FFFFFF;
+  font-weight: 600;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 9px 18px;
+  transition: all 0.2s;
+}
+
+.btn-bbmp-primary:hover {
+  background-color: var(--bbmp-navy-light);
+  color: #FFFFFF;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-bbmp-success {
+  background-color: var(--gov-green);
+  color: #FFFFFF;
+  font-weight: 600;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 9px 18px;
+  transition: all 0.2s;
+}
+
+.btn-bbmp-success:hover {
+  background-color: var(--gov-green-dark);
+  color: #FFFFFF;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-bbmp-outline {
+  border: 1.5px solid var(--bbmp-navy);
+  color: var(--bbmp-navy);
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  padding: 8px 16px;
+  background: transparent;
+  transition: all 0.2s;
+}
+
+.btn-bbmp-outline:hover {
+  background-color: var(--bbmp-navy);
+  color: #FFFFFF;
+}
+
+/* ----------------------------------------------------------------------------
+   Cards & Surfaces
+   ---------------------------------------------------------------------------- */
+.card-bbmp {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-bbmp:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.card-header-bbmp {
+  background-color: #FFFFFF;
+  border-bottom: 1px solid var(--border-color);
+  padding: 16px 20px;
+  font-weight: 700;
+  color: var(--bbmp-navy);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ----------------------------------------------------------------------------
+   Status Badges
+   ---------------------------------------------------------------------------- */
+.badge-status {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  display: inline-block;
+}
+
+.status-SUBMITTED { background-color: #E2E8F0; color: #475569; }
+.status-UNDER_REVIEW { background-color: #FEF3C7; color: #92400E; }
+.status-ASSIGNED { background-color: #E0E7FF; color: #3730A3; }
+.status-IN_PROGRESS { background-color: #DBEAFE; color: #1E40AF; }
+.status-RESOLVED { background-color: #DCFCE7; color: #166534; }
+.status-REJECTED { background-color: #FEE2E2; color: #991B1B; }
+.status-REOPENED { background-color: #FCE7F3; color: #9D174D; }
+
+.priority-LOW { background-color: #F1F5F9; color: #475569; }
+.priority-MEDIUM { background-color: #E0F2FE; color: #0369A1; }
+.priority-HIGH { background-color: #FFEDD5; color: #C2410C; }
+.priority-EMERGENCY { background-color: #FEE2E2; color: #B91C1C; font-weight: 800; animation: pulse 2s infinite; }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+/* ----------------------------------------------------------------------------
+   Visual Progress Timeline
+   ---------------------------------------------------------------------------- */
+.timeline-steps {
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+  margin: 30px 0 20px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline-steps::before {
+  content: '';
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  right: 20px;
+  height: 4px;
+  background-color: var(--border-color);
+  z-index: 1;
+}
+
+.timeline-step {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  flex: 1;
+}
+
+.timeline-step .step-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: #FFFFFF;
+  border: 3px solid var(--border-color);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 10px auto;
+  font-weight: 700;
+  transition: all 0.3s ease;
+}
+
+.timeline-step.completed .step-circle {
+  background-color: var(--gov-green);
+  border-color: var(--gov-green);
+  color: #FFFFFF;
+}
+
+.timeline-step.active .step-circle {
+  background-color: var(--bbmp-navy);
+  border-color: var(--bbmp-navy);
+  color: #FFFFFF;
+  box-shadow: 0 0 0 4px rgba(11, 37, 69, 0.2);
+}
+
+.timeline-step .step-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.timeline-step.active .step-label {
+  color: var(--bbmp-navy);
+  font-weight: 700;
+}
+
+.timeline-step.completed .step-label {
+  color: var(--gov-green);
+}
+
+/* ----------------------------------------------------------------------------
+   Interactive Map
+   ---------------------------------------------------------------------------- */
+#leaflet-map {
+  height: 320px;
+  width: 100%;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  z-index: 10;
+}
+
+#official-map {
+  height: 450px;
+  width: 100%;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+}
+
+/* ----------------------------------------------------------------------------
+   Photo Upload Previews
+   ---------------------------------------------------------------------------- */
+.image-preview-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.image-preview-card {
+  position: relative;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  height: 100px;
+  background-color: #000;
+}
+
+.image-preview-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.image-preview-card .remove-btn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: rgba(220, 38, 38, 0.85);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.image-preview-card .gps-badge {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  background: rgba(0, 107, 56, 0.9);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+/* ----------------------------------------------------------------------------
+   Footer
+   ---------------------------------------------------------------------------- */
+footer.bbmp-footer {
+  margin-top: auto;
+  background-color: var(--bbmp-navy-dark);
+  color: #94A3B8;
+  padding: 40px 0 20px 0;
+  border-top: 4px solid var(--gov-green);
+  font-size: 0.9rem;
+}
+
+footer.bbmp-footer h6 {
+  color: #FFFFFF;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+footer.bbmp-footer a {
+  color: #CBD5E1;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+footer.bbmp-footer a:hover {
+  color: var(--accent-gold);
+}
+
+/* ----------------------------------------------------------------------------
+   Real-Time SMS Notification Toast
+   ---------------------------------------------------------------------------- */
+@keyframes slideDownToast {
+  0% { transform: translate(-50%, -100%); opacity: 0; }
+  100% { transform: translate(-50%, 0); opacity: 1; }
+}
+
+.toast-slide-down {
+  animation: slideDownToast 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}

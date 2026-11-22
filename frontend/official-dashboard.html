@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Official Dashboard | BBMP Local Governance</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+
+  <!-- Top bar -->
+  <div class="bbmp-topbar">
+    <div class="container d-flex justify-content-between align-items-center">
+      <div><span>BBMP Official Administration Portal • Government of Karnataka</span></div>
+      <div><span>Nodal Officer Hotline: 080-22660000</span></div>
+    </div>
+  </div>
+
+  <!-- Primary Header -->
+  <nav class="navbar navbar-expand-lg bbmp-navbar sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="/official-dashboard.html">
+        <img src="/assets/logo.svg" alt="BBMP Logo" height="42">
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#offNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="offNav">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center">
+          <li class="nav-item"><a class="nav-link active" href="/official-dashboard.html"><i class="bi bi-speedometer2 me-1"></i>Overview</a></li>
+          <li class="nav-item"><a class="nav-link" href="/analytics-reports.html"><i class="bi bi-graph-up-arrow me-1"></i>Reports &amp; Charts</a></li>
+          <li class="nav-item"><a class="nav-link" href="/department-management.html"><i class="bi bi-diagram-3 me-1"></i>Departments</a></li>
+          <li class="nav-item"><a class="nav-link" href="/category-management.html"><i class="bi bi-tags me-1"></i>Categories</a></li>
+          <li class="nav-item"><a class="nav-link" href="/ward-management.html"><i class="bi bi-map me-1"></i>Wards</a></li>
+          <li class="nav-item"><a class="nav-link" href="/audit-logs.html"><i class="bi bi-journal-check me-1"></i>Audit Logs</a></li>
+          <li class="nav-item dropdown ms-lg-3">
+            <a class="nav-link dropdown-toggle btn btn-light py-1 px-3 border" href="#" role="button" data-bs-toggle="dropdown">
+              <i class="bi bi-person-badge-fill text-primary me-1"></i>
+              <span id="header-user-name" class="fw-semibold">Official</span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow">
+              <li><div class="dropdown-item-text small text-muted">Role: <span id="header-user-role" class="fw-bold"></span></div></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" href="#" id="btn-logout"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</a></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container dashboard-wrapper">
+    
+    <!-- High Priority / Emergency Alert Banner -->
+    <div id="high-priority-alert-banner" class="safety-alert-banner d-none">
+      <h5><i class="bi bi-exclamation-octagon-fill fs-3"></i> <span id="high-priority-count-text">High Priority Alerts Detected</span></h5>
+      <span class="badge bg-light text-danger fw-bold px-3 py-2">Urgent Triage Required</span>
+    </div>
+
+    <!-- Official Metrics Row -->
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-lg-2">
+        <div class="stat-card p-3">
+          <div>
+            <div class="stat-value fs-3" id="metric-total">0</div>
+            <div class="stat-label small">Total Filed</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-2">
+        <div class="stat-card p-3">
+          <div>
+            <div class="stat-value fs-3 text-secondary" id="metric-submitted">0</div>
+            <div class="stat-label small">Submitted</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-2">
+        <div class="stat-card p-3">
+          <div>
+            <div class="stat-value fs-3 text-warning" id="metric-under-review">0</div>
+            <div class="stat-label small">Under Review</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-2">
+        <div class="stat-card p-3">
+          <div>
+            <div class="stat-value fs-3 text-primary" id="metric-assigned">0</div>
+            <div class="stat-label small">Assigned</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-2">
+        <div class="stat-card p-3">
+          <div>
+            <div class="stat-value fs-3 text-info" id="metric-in-progress">0</div>
+            <div class="stat-label small">In Progress</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-2">
+        <div class="stat-card p-3">
+          <div>
+            <div class="stat-value fs-3 text-success" id="metric-resolved">0</div>
+            <div class="stat-label small">Resolved</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive GIS Incident Map -->
+    <div class="card card-bbmp border-0 shadow-sm p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-geo-alt-fill text-danger me-2"></i>Bengaluru Municipal Incident GIS Map</h5>
+        <div class="small text-muted">
+          <span class="badge bg-secondary me-1">&bull; Submitted</span>
+          <span class="badge bg-warning text-dark me-1">&bull; Review</span>
+          <span class="badge bg-primary me-1">&bull; In Progress</span>
+          <span class="badge bg-success">&bull; Resolved</span>
+        </div>
+      </div>
+      <div id="official-map" style="height: 380px; width: 100%; border-radius: 8px;"></div>
+    </div>
+
+    <!-- Grievances Management Table Card -->
+    <div class="card card-bbmp border-0 shadow-sm">
+      <div class="card-header-bbmp flex-wrap gap-2">
+        <div class="fw-bold"><i class="bi bi-list-task me-2 text-primary"></i>Grievances Queue &amp; Field Work Orders</div>
+        
+        <!-- Filters -->
+        <div class="d-flex flex-wrap gap-2">
+          <select id="filter-status" class="form-select form-select-sm" style="width: 140px;">
+            <option value="">All Statuses</option>
+            <option value="SUBMITTED">Submitted</option>
+            <option value="UNDER_REVIEW">Under Review</option>
+            <option value="ASSIGNED">Assigned</option>
+            <option value="IN_PROGRESS">In Progress</option>
+            <option value="RESOLVED">Resolved</option>
+            <option value="REJECTED">Closed / Rejected</option>
+          </select>
+          <select id="filter-priority" class="form-select form-select-sm" style="width: 130px;">
+            <option value="">All Priorities</option>
+            <option value="EMERGENCY">Emergency</option>
+            <option value="HIGH">High</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="LOW">Low</option>
+          </select>
+          <input type="text" id="filter-search" class="form-control form-control-sm" placeholder="Search ID, title, locality..." style="width: 200px;">
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table-modern">
+          <thead>
+            <tr>
+              <th>Tracking ID</th>
+              <th>Issue Title &amp; Category</th>
+              <th>Ward / Locality</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Assigned Dept</th>
+              <th>Filed Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="official-table-body">
+            <tr>
+              <td colspan="8" class="text-center py-4 text-muted">Loading grievances...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/map.js"></script>
+  <script src="/js/official.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      OfficialPortal.initDashboard();
+    });
+  </script>
+</body>
+</html>

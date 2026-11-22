@@ -1,0 +1,22 @@
+# Build output
+target/
+**/target/
+*.class
+server/*.class
+
+# Uploads directory
+uploads/
+**/uploads/*
+!uploads/.gitkeep
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# IDE and OS files
+.DS_Store
+.idea/
+*.iml
+.vscode/
+*.log
