@@ -1260,6 +1260,22 @@ public class AppServer {
         addSubcat(c5, 30, "Damaged Safety Barriers", null, 6, "Public Safety & Traffic Engineering Department", "MEDIUM");
         categories.add(c5);
 
+        CategoryRecord c6 = new CategoryRecord();
+        c6.id = 6; c6.code = "CAT_HUMPS"; c6.name = "Humps"; c6.iconName = "bi-cone";
+        c6.description = "Damaged speed humps, unmarked speed humps, and requests for new speed humps.";
+        addSubcat(c6, 31, "Damaged Speed Hump", null, 1, "Roads & Infrastructure Department", "MEDIUM");
+        addSubcat(c6, 32, "Unmarked Speed Hump", null, 1, "Roads & Infrastructure Department", "MEDIUM");
+        addSubcat(c6, 33, "Request for New Hump", null, 1, "Roads & Infrastructure Department", "MEDIUM");
+        categories.add(c6);
+
+        CategoryRecord c7 = new CategoryRecord();
+        c7.id = 7; c7.code = "CAT_SIGNALS"; c7.name = "Signal Lights"; c7.iconName = "bi-stoplights";
+        c7.description = "Non-working traffic signals, faulty signal timing, and damaged signal poles.";
+        addSubcat(c7, 34, "Signal Not Working", null, 4, "Electrical & Public Lighting Department", "HIGH");
+        addSubcat(c7, 35, "Faulty Signal Timing", null, 4, "Electrical & Public Lighting Department", "HIGH");
+        addSubcat(c7, 36, "Damaged Signal Pole", null, 4, "Electrical & Public Lighting Department", "HIGH");
+        categories.add(c7);
+
         // Users
         addUser(1L, "9900000001", "Sri Tushar Girinath, IAS", "superadmin@bbmp.gov.in", "Admin@123", "SUPER_ADMIN", 198, "Hudson Circle");
         addUser(2L, "9900000002", "Smt. Ananya Hegde", "admin@bbmp.gov.in", "Admin@123", "ADMIN", 198, "Jayanagar");

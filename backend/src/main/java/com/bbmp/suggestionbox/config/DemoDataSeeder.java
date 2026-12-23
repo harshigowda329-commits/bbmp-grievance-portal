@@ -115,6 +115,8 @@ public class DemoDataSeeder implements CommandLineRunner {
         Category catWaste = categoryRepository.save(new Category("CAT_WASTE", "Waste Management", "Garbage collection and open dumps", "bi-trash3"));
         Category catInfra = categoryRepository.save(new Category("CAT_INFRA", "Infrastructure & Public Works", "Public buildings and streetlights", "bi-buildings"));
         Category catSafety = categoryRepository.save(new Category("CAT_SAFETY", "Safety", "Open manholes and exposed wires", "bi-shield-exclamation"));
+        Category catHumps = categoryRepository.save(new Category("CAT_HUMPS", "Humps", "Damaged and unmarked speed humps", "bi-cone"));
+        Category catSignals = categoryRepository.save(new Category("CAT_SIGNALS", "Signal Lights", "Faulty signals and damaged poles", "bi-stoplights"));
 
         // Subcategories
         Subcategory subPotholes = createSubcat("Potholes", "Local Streets & Arterial Roads", roadsDept, Subcategory.PriorityLevel.HIGH, catRoads);
@@ -125,6 +127,12 @@ public class DemoDataSeeder implements CommandLineRunner {
         Subcategory subStreetlights = createSubcat("Broken Streetlights", null, elecDept, Subcategory.PriorityLevel.MEDIUM, catInfra);
         Subcategory subOpenManholes = createSubcat("Open Manholes", null, drainageDept, Subcategory.PriorityLevel.EMERGENCY, catSafety);
         Subcategory subExposedWires = createSubcat("Exposed Electrical Wires", null, elecDept, Subcategory.PriorityLevel.EMERGENCY, catSafety);
+        createSubcat("Damaged Speed Hump", null, roadsDept, Subcategory.PriorityLevel.MEDIUM, catHumps);
+        createSubcat("Unmarked Speed Hump", null, roadsDept, Subcategory.PriorityLevel.MEDIUM, catHumps);
+        createSubcat("Request for New Hump", null, roadsDept, Subcategory.PriorityLevel.MEDIUM, catHumps);
+        createSubcat("Signal Not Working", null, elecDept, Subcategory.PriorityLevel.HIGH, catSignals);
+        createSubcat("Faulty Signal Timing", null, elecDept, Subcategory.PriorityLevel.HIGH, catSignals);
+        createSubcat("Damaged Signal Pole", null, elecDept, Subcategory.PriorityLevel.HIGH, catSignals);
 
         // 4. Official Users
         String encAdminPwd = passwordEncoder.encode("Admin@123");
