@@ -8,10 +8,10 @@ const SubmissionHandler = {
   detectedPhotoGps: null,
 
   async init() {
-    // If not authenticated, still allow viewing form or initialize with fallback
+    const token = Api.getToken();
     const user = Api.getUser();
-    if (!user) {
-      console.log('Public guest mode active for grievance submission.');
+    if (!token || !user) {
+      this.showFeedback('danger', 'You are not signed in. Please <a href="/citizen-login.html?redirect=%2Fsubmit-suggestion.html" class="alert-link fw-bold">sign in with your mobile number</a> to submit a grievance.');
     }
 
     await this.loadMasterData();
@@ -291,6 +291,10 @@ const SubmissionHandler = {
 
   async handleSubmit(e) {
     if (e && e.preventDefault) e.preventDefault();
+    if (!Api.getToken()) {
+      this.showFeedback('danger', 'Please <a href="/citizen-login.html?redirect=%2Fsubmit-suggestion.html" class="alert-link fw-bold">sign in with your mobile number</a> first, then submit your grievance.');
+      return;
+    }
     const submitBtn = document.getElementById('btn-submit-form');
 
     const submissionType = document.getElementById('select-type')?.value || 'CIVIC_COMPLAINT';

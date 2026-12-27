@@ -75,7 +75,7 @@ const Api = {
       }
 
       if (!response.ok || data.success === false) {
-        throw new Error(data.message || 'An unexpected error occurred.');
+        throw new Error(data.message || `Request failed (${response.status} ${response.statusText || 'Error'})`);
       }
 
       return data.data;
